@@ -15,7 +15,7 @@ struct InstallSkillOutput {
 }
 
 /// Skill file content
-const SKILL_CONTENT: &str = r#"---
+pub(crate) const SKILL_CONTENT: &str = r#"---
 name: grite
 description: Use grite to create, triage, update, and sync Git-backed issues or find ready work.
 ---
