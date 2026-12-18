@@ -1,6 +1,6 @@
 Gem::Specification.new do |spec|
   spec.name          = 'grite-cli'
-  spec.version       = '0.5.1'
+  spec.version       = '0.5.4'
   spec.authors       = ['Neul Labs']
   spec.email         = ['hello@neul.com']
 

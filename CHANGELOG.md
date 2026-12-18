@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-18
+
 ### Added
 - Backlog ranking: `RankSet` events carry a fractional rank key per issue
   (last-writer-wins). New `grite issue rank <id>
@@ -22,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RankSet`/`ScoreSet` events are merged by `grite sync` like any other event.
 - `libgrite-core::rank` (key generation and move planning) and `libgrite-cli`
   `issue_rank`, `issue_rank_order`, `issue_score`.
+- `context` Cargo feature (on by default) on `grite`, `libgrite-core`,
+  `libgrite-cli` and `libgrite-git`. Building with `--no-default-features`
+  drops `grite context` and the tree-sitter dependencies.
 
 ### Fixed
 - `grite rebuild` now reads the WAL as well as the local store, so it
@@ -45,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   signing, lock-policy checks, `snapshot` and `rebuild --from-snapshot` also
   behave the same through the daemon.
 - `grite issue dep topo` output order is deterministic.
+- `grite issue dep topo` includes `created_ts` and `updated_ts`, so issues
+  no longer show epoch dates.
+- `grite install-skill` writes `.claude/skills/grite/SKILL.md` (or
+  `~/.claude/skills/grite/SKILL.md` with `--global`), where Claude Code
+  discovers skills. An old flat `grite.md` is moved to
+  `grite.md.<uuid>.bak` and JSON output reports `"action": "migrated"`.
 - WAL chunks with several events are read back in append order.
 - Rebuilding projections no longer fails when another actor's clock is behind
   and its event predates the issue's `IssueCreated`.
@@ -57,6 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`grite daemon stop`).
 - Sync JSON output gained `events_applied`, `wal_head`, `push_attempts` and
   related fields (see `docs/cli-json.md`).
+- Repository moved to github.com/tokenshore/grite (old URLs redirect).
 - `grite issue dep add|remove|list` accept unique ID prefixes like other
   issue commands, and report full IDs.
 - Keys in `--json` output objects are now sorted alphabetically (the same in

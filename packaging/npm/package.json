@@ -1,6 +1,6 @@
 {
   "name": "grite-cli",
-  "version": "0.5.1",
+  "version": "0.5.4",
   "description": "Git-backed issue tracking for coding agents and humans",
   "keywords": [
     "git",

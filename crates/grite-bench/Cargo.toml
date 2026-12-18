@@ -18,8 +18,8 @@ name = "grite-bench"
 path = "src/main.rs"
 
 [dependencies]
-libgrite-core = { path = "../libgrite-core", version = "0.5.1" }
-libgrite-git = { path = "../libgrite-git", version = "0.5.1" }
+libgrite-core = { path = "../libgrite-core", version = "0.5.4" }
+libgrite-git = { path = "../libgrite-git", version = "0.5.4" }
 
 # TUI
 ratatui = "0.29"

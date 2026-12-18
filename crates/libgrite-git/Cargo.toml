@@ -18,7 +18,7 @@ default = ["context"]
 context = ["libgrite-core/context"]
 
 [dependencies]
-libgrite-core = { path = "../libgrite-core", version = "0.5.1" }
+libgrite-core = { path = "../libgrite-core", version = "0.5.4" }
 git2 = { workspace = true }
 blake2 = { workspace = true }
 ciborium = { workspace = true }

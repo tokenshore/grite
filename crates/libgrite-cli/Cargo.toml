@@ -19,9 +19,9 @@ async = ["dep:tokio"]
 context = ["libgrite-core/context"]
 
 [dependencies]
-libgrite-core = { path = "../libgrite-core", version = "0.5.1" }
-libgrite-git = { path = "../libgrite-git", version = "0.5.1" }
-libgrite-ipc = { path = "../libgrite-ipc", version = "0.5.1" }
+libgrite-core = { path = "../libgrite-core", version = "0.5.4" }
+libgrite-git = { path = "../libgrite-git", version = "0.5.4" }
+libgrite-ipc = { path = "../libgrite-ipc", version = "0.5.4" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
