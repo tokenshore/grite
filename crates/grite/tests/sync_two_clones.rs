@@ -354,3 +354,30 @@ fn concurrent_rank_of_same_issue_converges() {
     assert_eq!(after, backlog(&f.b));
     assert_eq!(ids(&after), vec![y, x, w, z]);
 }
+
+/// `grite rebuild` restores the view from the WAL alone: a fresh clone whose
+/// `refs/grite/*` were fetched with plain git has an empty store, and the
+/// rebuild must replay every WAL event rather than report 0.
+#[test]
+fn rebuild_restores_events_from_a_fetched_wal() {
+    let f = fixture();
+    let a1 = f.a.create_issue("from A", &[]);
+    f.a.comment(&a1, "c1");
+    f.a.create_issue("also from A", &[]);
+    f.a.ok(&["sync", "--push"]);
+
+    common::git(&f.b.dir, &["fetch", "origin", "refs/grite/*:refs/grite/*"]);
+    assert_eq!(f.b.wal_head(), f.a.wal_head());
+    assert_eq!(f.b.ok(&["issue", "list"])["total"], 0);
+
+    let data = f.b.ok(&["rebuild"]);
+    assert_eq!(data["event_count"], 3, "{}", data);
+    assert_eq!(f.b.ok(&["issue", "list"])["total"], 2);
+    let show = f.b.ok(&["issue", "show", &a1]);
+    assert_eq!(show["issue"]["comment_count"], 1);
+
+    // Rebuilding again changes nothing, and a later sync has nothing to apply.
+    assert_eq!(f.b.ok(&["rebuild"])["event_count"], 3);
+    let data = f.b.ok(&["sync", "--pull"]);
+    assert_eq!(data["events_applied"], 0, "{}", data);
+}

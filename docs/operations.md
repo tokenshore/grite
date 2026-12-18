@@ -37,14 +37,14 @@ If remote sync is needed, the remediation plan explicitly lists `grite sync --pu
 `grite rebuild` discards the local sled projections and replays all events.
 
 ```bash
-# Standard rebuild from local store events
+# Standard rebuild from the WAL and local store events
 grite rebuild
 
 # Fast rebuild from latest snapshot
 grite rebuild --from-snapshot
 ```
 
-**Standard rebuild:** Clears projections and replays all events from the local store. Use when projections are corrupted but events are intact.
+**Standard rebuild:** First copies any event in `refs/grite/wal` that the local store is missing, then clears projections and replays all events. Use when projections are corrupted, or to restore the view from the WAL alone (for example in a fresh clone whose `refs/grite/*` were fetched with plain `git fetch`).
 
 **Snapshot-based rebuild:** Loads events from the latest snapshot instead of the local store. Faster for large repositories because snapshots are pre-consolidated:
 

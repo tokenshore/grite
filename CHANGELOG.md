@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `issue_rank`, `issue_rank_order`, `issue_score`.
 
 ### Fixed
+- `grite rebuild` now reads the WAL as well as the local store, so it
+  restores every event in a fresh clone whose `refs/grite/*` were fetched
+  with plain git, instead of reporting success with 0 events.
 - `grite sync --pull` now applies pulled events to the local view. Previously
   the WAL ref moved but `issue list`/`show` never showed remote events until a
   snapshot rebuild.

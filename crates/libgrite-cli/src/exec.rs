@@ -93,6 +93,21 @@ pub fn catch_up_projection(store: &GriteStore, git_dir: &Path) -> Result<usize, 
     Ok(applied)
 }
 
+/// Insert every event in the local WAL that the store does not have yet,
+/// reading the whole WAL rather than resuming from the last projected head.
+/// Returns the number of events that were new to the store.
+fn merge_whole_wal(store: &GriteStore, git_dir: &Path) -> Result<usize, GriteError> {
+    let wal = WalManager::open(git_dir)?;
+    let Some(head) = wal.head()? else {
+        return Ok(0);
+    };
+    let events = wal.read_range(head, None)?;
+    let applied = store.merge_events(&events)?;
+    store.set_projected_wal_head(&head.to_string())?;
+    store.flush()?;
+    Ok(applied)
+}
+
 /// Catch the projection up with the WAL after a sync step, even if the step
 /// failed, so events that reached the local WAL are never left out of the
 /// view. Returns the step's result and the number of events applied.
@@ -971,6 +986,10 @@ impl<'a> Executor<'a> {
             // No snapshot: fall back to a full rebuild (reported by the CLI).
         }
 
+        // The WAL is the source of truth. Bring in every WAL event the store
+        // does not hold yet (a fresh clone, or `refs/grite/*` fetched with
+        // plain git) before replaying, so a rebuild never drops WAL events.
+        merge_whole_wal(self.store(), self.env.git_dir)?;
         let stats = self.store().rebuild()?;
         to_data(RebuildOutput {
             wal_head: wal_head(),

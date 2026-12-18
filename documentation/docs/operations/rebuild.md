@@ -13,7 +13,7 @@ Rebuild when:
 
 ## Basic Rebuild
 
-Standard rebuild from local store events:
+Standard rebuild from the WAL and local store events:
 
 ```bash
 grite rebuild
@@ -21,10 +21,11 @@ grite rebuild
 
 This:
 
-1. Clears current projections
-2. Reads all events from local store
-3. Recomputes projections
-4. Compacts the database
+1. Copies any WAL event the local store is missing into the store
+2. Clears current projections
+3. Reads all events from local store
+4. Recomputes projections
+5. Compacts the database
 
 ## Snapshot-Based Rebuild
 
