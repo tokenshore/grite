@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `grite import git-bug`: one-way import of git-bug issues, comments, labels and status from `git bug ... --format json` output.
+
 ### Fixed
 - Linked git worktrees of one clone no longer share one actor. Each linked
   worktree keeps its own default actor in `.git/worktrees/<name>/grite/config.toml`,
