@@ -422,32 +422,40 @@ impl<'a> Executor<'a> {
         Ok(issue_id)
     }
 
-    /// Persist an event in the store and the WAL. A WAL failure is a
-    /// warning: the event is safe in the store.
+    /// Persist an event in the WAL and the store. A WAL failure is an
+    /// error and leaves the store untouched.
     fn persist(&mut self, event: &Event) -> Result<Option<String>, GriteError> {
         self.persist_all(std::slice::from_ref(event))
     }
 
-    /// Persist events in the store and append them to the WAL as a single
-    /// commit. An empty slice writes nothing and returns no WAL head.
+    /// Append events to the WAL as a single commit, then insert them into
+    /// the store. The WAL is the source of truth, so it is written first: if
+    /// the append fails the error is returned and nothing is stored, so an
+    /// event never exists locally without reaching git. If the store update
+    /// fails afterwards, `grite rebuild` replays the WAL into the store.
+    /// An empty slice writes nothing and returns no WAL head.
     fn persist_all(&mut self, events: &[Event]) -> Result<Option<String>, GriteError> {
         if events.is_empty() {
             return Ok(None);
         }
         let wal = self.open_wal()?;
         let actor = self.actor()?;
-        for event in events {
-            self.store().insert_event(event)?;
-        }
-        self.store().flush()?;
-        match wal.append(&actor, events) {
-            Ok(oid) => Ok(Some(oid.to_string())),
-            Err(e) => {
-                self.warnings
-                    .push(format!("Warning: Failed to append to WAL: {}", e));
-                Ok(None)
+        let oid = wal.append(&actor, events).map_err(|e| {
+            GriteError::Internal(format!("Failed to append event to the git WAL: {}", e))
+        })?;
+        let stored: Result<(), GriteError> = (|| {
+            for event in events {
+                self.store().insert_event(event)?;
             }
-        }
+            self.store().flush()
+        })();
+        stored.map_err(|e| {
+            GriteError::Internal(format!(
+                "Event was written to the git WAL but the local store update failed ({}); run `grite rebuild`",
+                e
+            ))
+        })?;
+        Ok(Some(oid.to_string()))
     }
 
     fn new_event(&self, issue_id: IssueId, kind: EventKind) -> Result<Event, GriteError> {

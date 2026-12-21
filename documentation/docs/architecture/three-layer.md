@@ -166,8 +166,8 @@ The daemon uses tokio for concurrent task execution. Sled handles internal concu
 2. Create Event struct
 3. Compute event_id (BLAKE2b hash)
 4. Sign event (optional)
-5. Insert into sled
-6. Append to WAL (git commit)
+5. Append to WAL (git commit); on failure, return the error and store nothing
+6. Insert into sled
 7. Return issue_id
 ```
 

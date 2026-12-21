@@ -5,39 +5,45 @@ use libgrite_git::{GitError, WalManager};
 
 /// Result of inserting an event
 pub struct InsertResult {
-    /// The WAL commit OID (hex string), if WAL append succeeded
+    /// The WAL commit OID (hex string) the event was written in
     pub wal_head: Option<String>,
 }
 
-/// Insert an event into both the sled store and the Git WAL
+/// Insert an event into both the Git WAL and the sled store
 ///
 /// This is the canonical way to persist an event. It:
-/// 1. Inserts the event into the sled store (for fast querying)
-/// 2. Appends the event to the Git WAL (for durability and sync)
+/// 1. Appends the event to the Git WAL (the source of truth, used for sync)
+/// 2. Inserts the event into the sled store (the local, rebuildable view)
 ///
-/// If WAL append fails, the event is still persisted in sled and
-/// an error is logged but not returned.
+/// If the WAL append fails, nothing is written and the error is returned, so
+/// an event never exists locally without reaching git. If the WAL append
+/// succeeds but the store update fails, the error tells the caller to run
+/// `grite rebuild`, which replays the WAL into the store.
 pub fn insert_and_append(
     store: &GriteStore,
     wal: &WalManager,
     actor: &ActorId,
     event: &Event,
 ) -> Result<InsertResult, GriteError> {
-    // Insert into sled first (fast, local)
-    store.insert_event(event)?;
-    store.flush()?;
+    let oid = wal
+        .append(actor, std::slice::from_ref(event))
+        .map_err(|e| {
+            GriteError::Internal(format!("Failed to append event to the git WAL: {}", e))
+        })?;
 
-    // Append to WAL (may fail if git issues)
-    let wal_head = match wal.append(actor, std::slice::from_ref(event)) {
-        Ok(oid) => Some(oid.to_string()),
-        Err(e) => {
-            // Log error but don't fail - event is in sled
-            eprintln!("Warning: Failed to append to WAL: {}", e);
-            None
-        }
-    };
+    store
+        .insert_event(event)
+        .and_then(|_| store.flush())
+        .map_err(|e| {
+            GriteError::Internal(format!(
+                "Event was written to the git WAL but the local store update failed ({}); run `grite rebuild`",
+                e
+            ))
+        })?;
 
-    Ok(InsertResult { wal_head })
+    Ok(InsertResult {
+        wal_head: Some(oid.to_string()),
+    })
 }
 
 /// Try to append to WAL without inserting to store
