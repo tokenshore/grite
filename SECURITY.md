@@ -13,7 +13,7 @@ We take security vulnerabilities seriously. If you discover a security issue, pl
 ### How to Report
 
 1. **Do not** open a public GitHub issue for security vulnerabilities
-2. Email the maintainers directly with details of the vulnerability
+2. Report it privately through GitHub: **[Report a vulnerability](https://github.com/tokenshore/grite/security/advisories/new)** (Security tab → "Report a vulnerability")
 3. Include the following information:
    - Description of the vulnerability
    - Steps to reproduce

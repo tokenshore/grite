@@ -54,6 +54,12 @@ RUST_LOG=debug cargo run --bin grite -- issue list
    - Why it's needed
    - How to test it
 
+## Releasing
+
+1. Move the `## [Unreleased]` entries in `CHANGELOG.md` into a new `## [X.Y.Z] - YYYY-MM-DD` section.
+2. Bump the workspace version in `Cargo.toml` and merge to `main`.
+3. The release workflow sees the new version, builds the binaries, creates the `vX.Y.Z` tag and GitHub Release with that changelog section as its notes, then publishes to crates.io, npm, PyPI, RubyGems and the Homebrew tap. If the changelog section is missing, the release job fails and nothing is published.
+
 ## Reporting Issues
 
 When reporting issues, please include:
