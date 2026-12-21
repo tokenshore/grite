@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `grite import git-bug`: one-way import of git-bug issues, comments, labels and status from `git bug ... --format json` output.
+- Trusted actor keys: `grite actor export-keys [--output FILE]` writes or
+  merges the local actors' public keys into a TOML file meant to be
+  committed, and `grite db verify --trusted-keys FILE` verifies signatures
+  against only the keys pinned there, exiting non-zero on any unsigned,
+  unknown-actor or invalid event. See `docs/actors.md`.
 
 ## [0.5.4] - 2026-12-18
 

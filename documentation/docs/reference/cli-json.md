@@ -482,6 +482,9 @@ Status values: `ok`, `warn`, `error`
 
 ```json
 {
+  "key_source": "trusted_keys",
+  "trusted_keys_file": ".grite/trusted-keys.toml",
+  "keys_available": 3,
   "events_checked": 1234,
   "signatures_checked": 1000,
   "signatures_valid": 1000,
@@ -489,6 +492,8 @@ Status values: `ok`, `warn`, `error`
   "errors": []
 }
 ```
+
+`key_source` is `local_actors` (keys from `.git/grite/actors`) or `trusted_keys` (`--trusted-keys <file>`; `trusted_keys_file` is only present then). With `--trusted-keys`, any error makes the command exit non-zero.
 
 ### grite export
 

@@ -43,6 +43,8 @@
 - `grite doctor [--fix] [--json]`
 - `grite rebuild [--from-snapshot]`
 - `grite db stats [--json]`
+- `grite db verify [--verbose] [--trusted-keys <file>] [--json]`
+- `grite actor export-keys [--output <file>] [--actor <id>]`
 - `grite import git-bug --input <dir-or-file> | --from-repo [--dry-run]`
 - `grite export --format md|json`
 - `grite snapshot`

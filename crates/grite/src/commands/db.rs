@@ -5,17 +5,20 @@ use libgrite_core::{
     config::list_actors,
     integrity::{check_store_integrity, verify_store_signatures, CorruptionKind},
     types::ids::id_to_hex,
-    GriteError,
+    GriteError, TrustedKeys,
 };
 use serde::Serialize;
-use std::collections::HashMap;
+use std::path::Path;
 
 pub fn run(cli: &Cli, cmd: DbCommand) -> Result<(), GriteError> {
     match cmd {
         // Stats is routable and executed by libgrite_cli::exec (see router.rs)
         DbCommand::Stats => unreachable!("db stats is a routable command"),
         DbCommand::Check { verify_parents } => run_check(cli, verify_parents),
-        DbCommand::Verify { verbose } => run_verify(cli, verbose),
+        DbCommand::Verify {
+            verbose,
+            trusted_keys,
+        } => run_verify(cli, verbose, trusted_keys.as_deref()),
     }
 }
 
@@ -86,6 +89,13 @@ fn run_check(cli: &Cli, verify_parents: bool) -> Result<(), GriteError> {
 
 #[derive(Serialize)]
 struct DbVerifyOutput {
+    /// Where the public keys came from: "local_actors" or "trusted_keys"
+    key_source: &'static str,
+    /// The trusted keys file, when `--trusted-keys` was given
+    #[serde(skip_serializing_if = "Option::is_none")]
+    trusted_keys_file: Option<String>,
+    /// Number of public keys verification used
+    keys_available: usize,
     events_checked: usize,
     signatures_checked: usize,
     signatures_valid: usize,
@@ -100,51 +110,47 @@ struct SignatureErrorJson {
     error: String,
 }
 
-fn run_verify(cli: &Cli, verbose: bool) -> Result<(), GriteError> {
+fn run_verify(cli: &Cli, verbose: bool, trusted_keys: Option<&Path>) -> Result<(), GriteError> {
     let ctx = GriteContext::resolve(cli)?;
     let store = ctx.open_store()?;
 
-    // Build a map of actor_id -> public_key from all actors
-    let actors = list_actors(&ctx.git_dir)?;
-    let mut public_keys: HashMap<String, String> = HashMap::new();
-
-    for actor in &actors {
-        if let Some(pk) = &actor.public_key {
-            public_keys.insert(actor.actor_id.clone(), pk.clone());
+    // With --trusted-keys, only the pinned keys count. Otherwise use the
+    // public keys of the actors configured in this clone.
+    let (keys, key_source) = match trusted_keys {
+        Some(path) => (TrustedKeys::load(path)?, "trusted_keys"),
+        None => {
+            let mut keys = TrustedKeys::new();
+            for actor in list_actors(&ctx.git_dir)? {
+                // A malformed local config is reported as a missing key
+                // by the verification below, not a hard error here.
+                let _ = keys.add_actor(&actor);
+            }
+            (keys, "local_actors")
         }
-    }
+    };
 
-    let get_public_key = |actor_id: &str| -> Option<String> { public_keys.get(actor_id).cloned() };
+    let get_public_key = |actor_id: &str| keys.public_key(actor_id).map(str::to_string);
 
     let report = verify_store_signatures(&store, get_public_key)?;
 
-    let errors: Vec<SignatureErrorJson> = if verbose {
-        report
-            .signature_errors
-            .iter()
-            .map(|e| SignatureErrorJson {
-                event_id: id_to_hex(&e.event_id),
-                actor_id: e.actor_id.clone(),
-                error: e.error.clone(),
-            })
-            .collect()
-    } else {
-        // Only show first 10 errors in non-verbose mode
-        report
-            .signature_errors
-            .iter()
-            .take(10)
-            .map(|e| SignatureErrorJson {
-                event_id: id_to_hex(&e.event_id),
-                actor_id: e.actor_id.clone(),
-                error: e.error.clone(),
-            })
-            .collect()
-    };
+    let limit = if verbose { usize::MAX } else { 10 };
+    let errors: Vec<SignatureErrorJson> = report
+        .signature_errors
+        .iter()
+        .take(limit)
+        .map(|e| SignatureErrorJson {
+            event_id: id_to_hex(&e.event_id),
+            actor_id: e.actor_id.clone(),
+            error: e.error.clone(),
+        })
+        .collect();
 
     output_success(
         cli,
         DbVerifyOutput {
+            key_source,
+            trusted_keys_file: trusted_keys.map(|p| p.display().to_string()),
+            keys_available: keys.len(),
             events_checked: report.events_checked,
             signatures_checked: report.signatures_checked,
             signatures_valid: report.signatures_valid,
@@ -153,11 +159,16 @@ fn run_verify(cli: &Cli, verbose: bool) -> Result<(), GriteError> {
         },
     );
 
-    if report.signature_error_count() > 0 {
-        eprintln!(
-            "Warning: {} signature errors found",
-            report.signature_error_count()
-        );
+    let error_count = report.signature_error_count();
+    if error_count > 0 {
+        if trusted_keys.is_some() {
+            // Pinned verification is a gate: fail so CI and scripts notice.
+            return Err(GriteError::Internal(format!(
+                "{} of {} events failed verification against the trusted keys",
+                error_count, report.events_checked
+            )));
+        }
+        eprintln!("Warning: {} signature errors found", error_count);
     }
 
     Ok(())

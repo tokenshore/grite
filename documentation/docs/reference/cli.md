@@ -424,8 +424,13 @@ grite db check [--verify-parents] [--json]
 Verify event signatures.
 
 ```bash
-grite db verify [--verbose] [--json]
+grite db verify [--verbose] [--trusted-keys <file>] [--json]
 ```
+
+| Flag | Description |
+|------|-------------|
+| `--verbose` | List every signature error, not just the first 10 |
+| `--trusted-keys <file>` | Verify only against the actor keys pinned in `<file>` (see `grite actor export-keys`), ignoring local actor configs. Exits non-zero if any event is unsigned, signed by an unlisted actor, or has an invalid signature |
 
 ---
 

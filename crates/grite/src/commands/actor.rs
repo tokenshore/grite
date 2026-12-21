@@ -9,9 +9,10 @@ use libgrite_core::{
     signing::SigningKeyPair,
     types::actor::ActorConfig,
     types::ids::{generate_actor_id, id_to_hex},
-    GriteError,
+    GriteError, TrustedKeys,
 };
 use serde::Serialize;
+use std::path::PathBuf;
 
 #[derive(Serialize)]
 struct ActorInitOutput {
@@ -73,6 +74,7 @@ pub fn run(cli: &Cli, cmd: ActorCommand) -> Result<(), GriteError> {
         ActorCommand::Show { id } => run_show(cli, id),
         ActorCommand::Current => run_current(cli),
         ActorCommand::Use { id } => run_use(cli, id),
+        ActorCommand::ExportKeys { output, actor } => run_export_keys(cli, output, actor),
     }
 }
 
@@ -229,5 +231,70 @@ fn run_use(cli: &Cli, id: String) -> Result<(), GriteError> {
         },
     );
 
+    Ok(())
+}
+
+#[derive(Serialize)]
+struct ActorExportKeysOutput {
+    /// The file written, or None when the keys were printed to stdout
+    #[serde(skip_serializing_if = "Option::is_none")]
+    output: Option<String>,
+    /// Keys newly added by this export
+    added: usize,
+    /// Total keys in the resulting file
+    total: usize,
+    /// The resulting trusted keys file (TOML)
+    toml: String,
+}
+
+fn run_export_keys(
+    cli: &Cli,
+    output: Option<PathBuf>,
+    actor: Option<String>,
+) -> Result<(), GriteError> {
+    let git_dir = GriteContext::find_git_dir()?;
+    let mut actors = list_actors(&git_dir)?;
+    if let Some(id) = &actor {
+        let id = id.to_ascii_lowercase();
+        actors.retain(|a| a.actor_id == id);
+        if actors.is_empty() {
+            return Err(GriteError::NotFound(format!("Actor {} not found", id)));
+        }
+    }
+    if !actors.iter().any(|a| a.public_key.is_some()) {
+        return Err(GriteError::NotFound(
+            "no local actor has a signing key; create one with `grite actor init --generate-key`"
+                .to_string(),
+        ));
+    }
+
+    let mut keys = match &output {
+        Some(path) if path.exists() => TrustedKeys::load(path)?,
+        _ => TrustedKeys::new(),
+    };
+    let mut added = 0;
+    for a in &actors {
+        if keys.add_actor(a)? {
+            added += 1;
+        }
+    }
+
+    let toml = keys.to_toml()?;
+    if let Some(path) = &output {
+        keys.save(path)?;
+    } else if !cli.json && !cli.quiet {
+        print!("{}", toml);
+        return Ok(());
+    }
+
+    output_success(
+        cli,
+        ActorExportKeysOutput {
+            output: output.map(|p| p.display().to_string()),
+            added,
+            total: keys.len(),
+            toml,
+        },
+    );
     Ok(())
 }

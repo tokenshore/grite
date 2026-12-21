@@ -33,6 +33,7 @@ pub mod projection;
 pub mod rank;
 pub mod signing;
 pub mod store;
+pub mod trusted_keys;
 pub mod types;
 
 pub use config::{
@@ -48,6 +49,7 @@ pub use integrity::{
 pub use lock::{resource_hash, Lock, LockCheckResult, LockPolicy, LockStatus, DEFAULT_LOCK_TTL_MS};
 pub use signing::{verify_signature, SigningError, SigningKeyPair, VerificationPolicy};
 pub use store::{DbStats, GriteStore, IssueFilter, IssueSort, LockedStore, RebuildStats};
+pub use trusted_keys::{TrustedKey, TrustedKeys};
 pub use types::actor::ActorConfig;
 #[cfg(feature = "context")]
 pub use types::context::{FileContext, ProjectContext, ProjectContextEntry};

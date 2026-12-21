@@ -168,6 +168,22 @@ pub enum ActorCommand {
         /// Actor ID to use as default
         id: String,
     },
+
+    /// Export the local actors' public keys as a trusted keys file
+    ///
+    /// Commit the file (for example `.grite/trusted-keys.toml`) or hand it
+    /// to a verifier, then check signatures with
+    /// `grite db verify --trusted-keys FILE`. If FILE exists, keys are merged
+    /// into it; an actor already pinned to a different key is refused.
+    ExportKeys {
+        /// Write to (or merge into) this file instead of printing to stdout
+        #[arg(long, short)]
+        output: Option<PathBuf>,
+
+        /// Export only this actor (default: every local actor with a key)
+        #[arg(long)]
+        actor: Option<String>,
+    },
 }
 
 #[derive(Clone, Subcommand)]
@@ -479,6 +495,13 @@ pub enum DbCommand {
         /// Show details for each event
         #[arg(long)]
         verbose: bool,
+
+        /// Verify only against the actor keys pinned in this file (see
+        /// `grite actor export-keys`), ignoring local actor configs. Exits
+        /// non-zero if any event is unsigned, signed by an actor not in the
+        /// file, or has an invalid signature.
+        #[arg(long, value_name = "FILE")]
+        trusted_keys: Option<PathBuf>,
     },
 }
 
