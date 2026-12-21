@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `grite import git-bug`: one-way import of git-bug issues, comments, labels and status from `git bug ... --format json` output.
 
+### Fixed
+- A write whose git WAL append fails now returns an error instead of printing
+  a warning. The event is appended to the WAL before it is stored locally, so
+  a failed append stores nothing and an event can no longer exist in the local
+  store without reaching git.
+
 ## [0.5.4] - 2026-12-18
 
 ### Added

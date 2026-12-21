@@ -3,29 +3,36 @@
 use libgrite_core::{types::event::Event, types::ids::ActorId, GriteError, GriteStore};
 use libgrite_git::{GitError, WalManager};
 
-/// Insert an event into both the sled store and the Git WAL
+/// Insert an event into both the Git WAL and the sled store
 ///
 /// This is the canonical way to persist an event. It:
-/// 1. Inserts the event into the sled store (for fast querying)
-/// 2. Appends the event to the Git WAL (for durability and sync)
+/// 1. Appends the event to the Git WAL (the source of truth, used for sync)
+/// 2. Inserts the event into the sled store (the local, rebuildable view)
 ///
-/// If WAL append fails, the event is still persisted in sled and
-/// an error is logged but not returned.
+/// If the WAL append fails, nothing is written and the error is returned, so
+/// an event never exists locally without reaching git. If the WAL append
+/// succeeds but the store update fails, the error tells the caller to run
+/// `grite rebuild`, which replays the WAL into the store.
 pub fn insert_and_append(
     store: &GriteStore,
     wal: &WalManager,
     actor: &ActorId,
     event: &Event,
 ) -> Result<(), GriteError> {
-    // Insert into sled first (fast, local)
-    store.insert_event(event)?;
-    store.flush()?;
+    wal.append(actor, std::slice::from_ref(event))
+        .map_err(|e| {
+            GriteError::Internal(format!("Failed to append event to the git WAL: {}", e))
+        })?;
 
-    // Append to WAL (may fail if git issues)
-    if let Err(e) = wal.append(actor, std::slice::from_ref(event)) {
-        // Log error but don't fail - event is in sled
-        eprintln!("Warning: Failed to append to WAL: {}", e);
-    }
+    store
+        .insert_event(event)
+        .and_then(|_| store.flush())
+        .map_err(|e| {
+            GriteError::Internal(format!(
+                "Event was written to the git WAL but the local store update failed ({}); run `grite rebuild`",
+                e
+            ))
+        })?;
 
     Ok(())
 }
