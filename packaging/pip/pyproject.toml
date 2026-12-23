@@ -9,7 +9,7 @@ description = "Git-backed issue tracking for coding agents and humans"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
-    {name = "Neul Labs", email = "contact@neullabs.com"}
+    {name = "Neul Labs", email = "25072+dipankar@users.noreply.github.com"}
 ]
 keywords = ["git", "issue-tracking", "task-management", "cli", "coding-agents"]
 classifiers = [

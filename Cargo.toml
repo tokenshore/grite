@@ -21,7 +21,7 @@ documentation = "https://docs.neullabs.com/grite"
 readme = "README.md"
 keywords = ["git", "issue-tracker", "crdt", "agents", "distributed"]
 categories = ["command-line-utilities", "development-tools"]
-authors = ["Dipankar Sarkar <dipankar@neullabs.com>"]
+authors = ["Dipankar Sarkar <25072+dipankar@users.noreply.github.com>"]
 
 [workspace.dependencies]
 blake2 = "0.10"

@@ -18,7 +18,7 @@
     "url": "git+https://github.com/tokenshore/grite.git"
   },
   "license": "MIT",
-  "author": "Neul Labs <contact@neullabs.com>",
+  "author": "Neul Labs <25072+dipankar@users.noreply.github.com>",
   "main": "index.js",
   "bin": {
     "grite": "bin/grite",
