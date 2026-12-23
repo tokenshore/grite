@@ -22,8 +22,8 @@ libgrite-core = { path = "../libgrite-core", version = "0.5.4" }
 libgrite-git = { path = "../libgrite-git", version = "0.5.4" }
 
 # TUI
-ratatui = "0.29"
-crossterm = "0.28"
+ratatui = "0.30"
+crossterm = "0.29"
 
 # CLI
 clap = { workspace = true }
@@ -36,7 +36,7 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 hex = { workspace = true }
 chrono = { workspace = true }
-rand = "0.8"
+rand = "0.10"
 git2 = { workspace = true }
 
 # Metrics
