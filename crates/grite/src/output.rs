@@ -1,8 +1,5 @@
 use crate::cli::Cli;
-use comfy_table::{
-    modifiers::UTF8_ROUND_CORNERS, presets::UTF8_FULL, Attribute, Cell, Color, ContentArrangement,
-    Table,
-};
+use comfy_table::{presets::UTF8_FULL, Attribute, Cell, Color, ContentArrangement, Table};
 use libgrite_core::ErrorReport;
 use regex::Regex;
 use serde::Serialize;
@@ -133,8 +130,7 @@ fn format_local_date(ts_ms: u64) -> String {
 pub fn format_issue_table(issues: &[IssueRow]) -> String {
     let mut table = Table::new();
     table
-        .load_preset(UTF8_FULL)
-        .apply_modifier(UTF8_ROUND_CORNERS)
+        .load_style(UTF8_FULL.with_rounded_corners())
         .set_content_arrangement(ContentArrangement::Dynamic)
         .set_header(vec!["ID", "Status", "Created", "Title"]);
 

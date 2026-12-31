@@ -422,7 +422,7 @@ impl SyncManager {
             .repo
             .references_glob("refs/grite/*")?
             .filter_map(Result::ok)
-            .filter_map(|r| r.name().map(str::to_string))
+            .filter_map(|r| r.name().ok().map(str::to_string))
             .filter(|n| n != WAL_REF)
             .map(|n| format!("{}:{}", n, n))
             .collect();

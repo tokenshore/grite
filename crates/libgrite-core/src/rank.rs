@@ -647,7 +647,7 @@ fn longest_increasing(values: &[Option<usize>]) -> Vec<usize> {
 mod tests {
     use super::*;
     use rand::rngs::StdRng;
-    use rand::{Rng, SeedableRng};
+    use rand::{RngExt, SeedableRng};
 
     fn kb(lo: Option<&str>, hi: Option<&str>) -> String {
         let k = key_between(lo, hi).unwrap();
@@ -803,9 +803,9 @@ mod tests {
     fn test_random_bounds_always_have_a_key_between() {
         let mut rng = StdRng::seed_from_u64(7);
         let random_key = |rng: &mut StdRng| -> String {
-            let len = rng.gen_range(1..8);
-            let mut k: Vec<u8> = (0..len).map(|_| DIGITS[rng.gen_range(0..62)]).collect();
-            *k.last_mut().unwrap() = DIGITS[rng.gen_range(1..62)];
+            let len = rng.random_range(1..8);
+            let mut k: Vec<u8> = (0..len).map(|_| DIGITS[rng.random_range(0..62)]).collect();
+            *k.last_mut().unwrap() = DIGITS[rng.random_range(1..62)];
             String::from_utf8(k).unwrap()
         };
         for _ in 0..2000 {
@@ -816,7 +816,7 @@ mod tests {
             }
             let (lo, hi) = if a < b { (a, b) } else { (b, a) };
             kb(Some(&lo), Some(&hi));
-            let n = rng.gen_range(1..50);
+            let n = rng.random_range(1..50);
             let keys = keys_between(Some(&lo), Some(&hi), n).unwrap();
             assert_eq!(keys.len(), n);
             assert!(keys.iter().all(|k| is_valid_key(k)));
@@ -1093,14 +1093,14 @@ mod tests {
             let mut subset: Vec<IssueId> = entries
                 .iter()
                 .map(|e| e.issue_id)
-                .filter(|_| rng.gen_bool(0.5))
+                .filter(|_| rng.random_bool(0.5))
                 .collect();
             if subset.is_empty() {
                 continue;
             }
             // shuffle
             for i in (1..subset.len()).rev() {
-                subset.swap(i, rng.gen_range(0..=i));
+                subset.swap(i, rng.random_range(0..=i));
             }
             let before = order_of(&entries);
             let plan = plan_order(&entries, &subset).unwrap();
