@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   committed, and `grite db verify --trusted-keys FILE` verifies signatures
   against only the keys pinned there, exiting non-zero on any unsigned,
   unknown-actor or invalid event. See `docs/actors.md`.
+- The `libgrite-cli` dependency module now implements `dep_add`, `dep_remove`,
+  `dep_list`, and `dep_topo` for adding, removing, and listing dependencies
+  and computing a topological order (#83).
 
 ### Fixed
 - A write whose git WAL append fails now returns an error instead of printing

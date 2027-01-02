@@ -66,6 +66,30 @@ pub fn execute(env: &ExecEnv<'_>, cmd: &IpcCommand) -> Result<ExecOutput, GriteE
     })
 }
 
+/// Run a dependency mutation for the typed library API, which also exposes
+/// the option to acquire an issue lock. The CLI and daemon continue to use
+/// the same underlying dependency validation and WAL write logic.
+pub(crate) fn execute_dependency_change(
+    env: &ExecEnv<'_>,
+    issue_id: &str,
+    target_id: &str,
+    dep_type: &str,
+    add: bool,
+    acquire_lock: bool,
+) -> Result<ExecOutput, GriteError> {
+    let mut ex = Executor {
+        env,
+        warnings: Vec::new(),
+    };
+    let id = id_to_hex(&env.store.resolve_issue_id(issue_id)?);
+    let _guard = ex.issue_lock(&id, acquire_lock)?;
+    let data = ex.dep_change(&id, target_id, dep_type, add)?;
+    Ok(ExecOutput {
+        data,
+        warnings: ex.warnings,
+    })
+}
+
 /// Bring the materialized view up to date with the local WAL.
 ///
 /// Inserts every WAL event the store does not have yet and, if anything was
