@@ -1,6 +1,6 @@
 //! Simulated AI coding agent
 
-use rand::Rng;
+use rand::RngExt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -229,14 +229,14 @@ impl SimulatedAgent {
                 "No known issues, will create one".to_string(),
             ))
         } else {
-            let idx = rand::thread_rng().gen_range(0..self.known_issues.len());
+            let idx = rand::rng().random_range(0..self.known_issues.len());
             Ok(self.known_issues[idx])
         }
     }
 
     /// Generate random title
     fn random_title(&self) -> String {
-        let idx = rand::thread_rng().gen_range(0..self.title_templates.len());
+        let idx = rand::rng().random_range(0..self.title_templates.len());
         format!("[Agent #{}] {}", self.id, self.title_templates[idx])
     }
 
@@ -261,13 +261,13 @@ impl SimulatedAgent {
             "Completed the main functionality.",
             "Adding documentation.",
         ];
-        let idx = rand::thread_rng().gen_range(0..comments.len());
+        let idx = rand::rng().random_range(0..comments.len());
         format!("[Agent #{}] {}", self.id, comments[idx])
     }
 
     /// Get a random label
     fn random_label(&self) -> String {
-        let idx = rand::thread_rng().gen_range(0..self.labels.len());
+        let idx = rand::rng().random_range(0..self.labels.len());
         self.labels[idx].clone()
     }
 
@@ -290,7 +290,7 @@ impl SimulatedAgent {
         if min == 0 && max == 0 {
             None
         } else {
-            let delay = rand::thread_rng().gen_range(min..=max);
+            let delay = rand::rng().random_range(min..=max);
             Some(Duration::from_millis(delay))
         }
     }

@@ -233,7 +233,7 @@ impl LockManager {
         for reference in refs {
             if let Some(lock) = self.read_lock_from_ref(&reference)? {
                 if lock.is_expired() {
-                    if let Some(name) = reference.name() {
+                    if let Ok(name) = reference.name() {
                         self.delete_ref(name)?;
                         stats.removed += 1;
                     }

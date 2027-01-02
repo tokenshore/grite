@@ -4,7 +4,6 @@
 //! This allows verification independent of serialization format.
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
-use rand::rngs::OsRng;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -19,7 +18,7 @@ pub struct SigningKeyPair {
 impl SigningKeyPair {
     /// Generate a new random Ed25519 key pair
     pub fn generate() -> Self {
-        let signing_key = SigningKey::generate(&mut OsRng);
+        let signing_key = SigningKey::generate(&mut rand::rng());
         Self { signing_key }
     }
 

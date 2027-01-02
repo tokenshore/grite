@@ -1,4 +1,3 @@
-use rand::Rng;
 use thiserror::Error;
 
 /// 128-bit actor identifier (random)
@@ -20,12 +19,12 @@ pub enum IdParseError {
 
 /// Generate a random 128-bit actor ID
 pub fn generate_actor_id() -> ActorId {
-    rand::thread_rng().gen()
+    rand::random()
 }
 
 /// Generate a random 128-bit issue ID
 pub fn generate_issue_id() -> IssueId {
-    rand::thread_rng().gen()
+    rand::random()
 }
 
 /// Convert a fixed-size byte array to lowercase hex string
