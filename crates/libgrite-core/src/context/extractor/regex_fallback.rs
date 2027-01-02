@@ -112,3 +112,112 @@ fn add_matches(symbols: &mut Vec<SymbolInfo>, content: &str, re: &Regex, kind: &
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn names_and_kinds(symbols: &[SymbolInfo]) -> Vec<(&str, &str)> {
+        symbols
+            .iter()
+            .map(|symbol| (symbol.name.as_str(), symbol.kind.as_str()))
+            .collect()
+    }
+
+    #[test]
+    fn test_extract_rust_symbols() {
+        let content = "pub struct Config;\npub(crate) async fn load() {}\nconst LIMIT: u32 = 10;";
+
+        let symbols = extract(content, "rust");
+
+        assert_eq!(
+            names_and_kinds(&symbols),
+            [
+                ("Config", "struct"),
+                ("load", "function"),
+                ("LIMIT", "const")
+            ]
+        );
+    }
+
+    #[test]
+    fn test_extract_python_symbols() {
+        let content = "class Job:\n    pass\n\nasync def run():\n    pass";
+
+        let symbols = extract(content, "python");
+
+        assert_eq!(
+            names_and_kinds(&symbols),
+            [("Job", "class"), ("run", "function")]
+        );
+    }
+
+    #[test]
+    fn test_extract_typescript_symbols() {
+        let content = "export interface User {}\ntype UserId = string;\nexport function save() {}";
+
+        let symbols = extract(content, "typescript");
+
+        assert_eq!(
+            names_and_kinds(&symbols),
+            [
+                ("User", "interface"),
+                ("UserId", "type"),
+                ("save", "function")
+            ]
+        );
+    }
+
+    #[test]
+    fn test_extract_javascript_symbols() {
+        let content = "export class Server {}\nexport async function start() {}";
+
+        let symbols = extract(content, "javascript");
+
+        assert_eq!(
+            names_and_kinds(&symbols),
+            [("Server", "class"), ("start", "function")]
+        );
+    }
+
+    #[test]
+    fn test_extract_go_symbols() {
+        let content = "type Foo struct {}\ntype Runner interface {}\ntype Count int\nfunc run() {}";
+
+        let symbols = extract(content, "go");
+
+        assert_eq!(
+            names_and_kinds(&symbols),
+            [
+                ("Foo", "struct"),
+                ("Runner", "interface"),
+                ("Count", "type"),
+                ("run", "function")
+            ]
+        );
+    }
+
+    #[test]
+    fn test_extract_typescript_arrow_function() {
+        let symbols = extract("export const handler = async () => {};", "typescript");
+
+        // Both patterns match, and deduplication retains the constant match.
+        assert_eq!(names_and_kinds(&symbols), [("handler", "const")]);
+    }
+
+    #[test]
+    fn test_extract_unsupported_language() {
+        assert!(extract("def run(): pass", "elixir").is_empty());
+    }
+
+    #[test]
+    fn test_extract_symbol_line_range() {
+        let content = "// Entry point\nfn setup() {\n    work();\n}\n\nfn next() {}";
+
+        let symbols = extract(content, "rust");
+
+        assert_eq!(symbols[0].name, "setup");
+        assert_eq!(symbols[0].line_start, 2);
+        assert_eq!(symbols[0].line_end, 4);
+    }
+}
