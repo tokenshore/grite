@@ -64,8 +64,7 @@ pub fn run(cli: &Cli, cmd: LockCommand) -> Result<(), GriteError> {
 
 fn run_acquire(cli: &Cli, resource: String, ttl_seconds: u64) -> Result<(), GriteError> {
     let ctx = GriteContext::resolve(cli)?;
-    let git_dir = ctx.repo_root().join(".git");
-    let manager = LockManager::open(&git_dir)?;
+    let manager = LockManager::open(&ctx.git_dir)?;
 
     let ttl_ms = ttl_seconds * 1000;
     let lock = manager
@@ -100,8 +99,7 @@ fn run_acquire(cli: &Cli, resource: String, ttl_seconds: u64) -> Result<(), Grit
 
 fn run_release(cli: &Cli, resource: String) -> Result<(), GriteError> {
     let ctx = GriteContext::resolve(cli)?;
-    let git_dir = ctx.repo_root().join(".git");
-    let manager = LockManager::open(&git_dir)?;
+    let manager = LockManager::open(&ctx.git_dir)?;
 
     manager
         .release(&resource, &ctx.actor_id)
@@ -125,8 +123,7 @@ fn run_release(cli: &Cli, resource: String) -> Result<(), GriteError> {
 
 fn run_renew(cli: &Cli, resource: String, ttl_seconds: u64) -> Result<(), GriteError> {
     let ctx = GriteContext::resolve(cli)?;
-    let git_dir = ctx.repo_root().join(".git");
-    let manager = LockManager::open(&git_dir)?;
+    let manager = LockManager::open(&ctx.git_dir)?;
 
     let ttl_ms = ttl_seconds * 1000;
     let lock = manager
@@ -153,8 +150,7 @@ fn run_renew(cli: &Cli, resource: String, ttl_seconds: u64) -> Result<(), GriteE
 
 fn run_status(cli: &Cli) -> Result<(), GriteError> {
     let ctx = GriteContext::resolve(cli)?;
-    let git_dir = ctx.repo_root().join(".git");
-    let manager = LockManager::open(&git_dir)?;
+    let manager = LockManager::open(&ctx.git_dir)?;
 
     let locks = manager.list_locks()?;
 
@@ -184,8 +180,7 @@ fn run_status(cli: &Cli) -> Result<(), GriteError> {
 
 fn run_gc(cli: &Cli) -> Result<(), GriteError> {
     let ctx = GriteContext::resolve(cli)?;
-    let git_dir = ctx.repo_root().join(".git");
-    let manager = LockManager::open(&git_dir)?;
+    let manager = LockManager::open(&ctx.git_dir)?;
 
     let stats = manager.gc()?;
 
